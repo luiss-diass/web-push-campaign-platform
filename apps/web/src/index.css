@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --color-series-1: #257de0;
+  --color-series-2: #f47230;
+}
+
+@layer base {
+  button:not(:disabled), [role="button"] { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-indigo-500); outline-offset: 2px; }
+}
+
+.recharts-wrapper :focus { outline: none; }

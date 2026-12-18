@@ -1,0 +1,20 @@
+{
+  "name": "web-push-campaign-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Plataforma de engajamento por Web Push: inscrição, segmentação, campanhas, automações por evento e métricas.",
+  "license": "MIT",
+  "type": "module",
+  "workspaces": ["apps/api", "apps/web"],
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "setup": "node scripts/setup.js",
+    "seed": "npm run seed -w apps/api",
+    "dev": "node scripts/dev.js",
+    "build": "npm run build -w apps/web",
+    "start": "npm start -w apps/api",
+    "test": "npm test -w apps/api",
+    "screenshots": "node scripts/screenshots.js",
+    "secrets:scan": "node scripts/secrets-scan.js"
+  }
+}
