@@ -22,7 +22,7 @@ export function Layout({ meta, user, onLogout, children }) {
   const isActive = (n) => (n.exact ? path === n.to : path.startsWith(n.to));
 
   async function resetDemo() {
-    if (!confirm('Recriar todos os dados sintéticos? Inscrições reais são mantidas.')) return;
+    if (!confirm(meta?.publicDemo ? 'Recriar os dados fictícios do seu ambiente?' : 'Recriar todos os dados sintéticos? Inscrições reais são mantidas.')) return;
     setResetting(true);
     try {
       await api('/demo/reset', { method: 'POST' });
@@ -65,9 +65,13 @@ export function Layout({ meta, user, onLogout, children }) {
       {meta?.demoMode && (
         <div className="mx-3 mb-3 rounded-xl bg-white/5 p-3 text-xs text-slate-300 ring-1 ring-white/10">
           <p className="flex items-center gap-1.5 font-semibold text-amber-300">
-            <FlaskConical className="size-3.5" /> Modo demonstrativo
+            <FlaskConical className="size-3.5" /> {meta.publicDemo ? 'Demonstração pública' : 'Modo demonstrativo'}
           </p>
-          <p className="mt-1 leading-relaxed text-slate-400">Contatos e métricas sintéticos aparecem como “Simulado”. Envios simulados não usam a rede.</p>
+          <p className="mt-1 leading-relaxed text-slate-400">
+            {meta.publicDemo
+              ? `Ambiente só seu, com dados fictícios; expira após ${meta.publicDemoIdleMinutes} min sem uso. Envios simulados não usam a rede.`
+              : 'Contatos e métricas sintéticos aparecem como “Simulado”. Envios simulados não usam a rede.'}
+          </p>
           <button onClick={resetDemo} disabled={resetting} className="mt-2 flex items-center gap-1.5 font-medium text-slate-200 hover:text-white">
             <RefreshCw className={cx('size-3.5', resetting && 'animate-spin')} /> Recriar dados
           </button>

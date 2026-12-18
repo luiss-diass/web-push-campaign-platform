@@ -1,5 +1,5 @@
-import { BellRing, Lock } from 'lucide-react';
-import { useState } from 'react';
+import { BellRing, Lock, PlayCircle } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Button, Field, Input } from '../components/ui.jsx';
 import { api } from '../lib/api.js';
 
@@ -7,6 +7,22 @@ export function Login({ onLogin }) {
   const [form, setForm] = useState({ email: 'admin@demo.local', password: '' });
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [demo, setDemo] = useState(undefined);
+
+  useEffect(() => {
+    api('/demo/info').then(setDemo).catch(() => setDemo({ publicDemo: false }));
+  }, []);
+
+  async function explore() {
+    setLoading(true);
+    setError(null);
+    try {
+      onLogin(await api('/auth/demo', { method: 'POST' }));
+    } catch (err) {
+      setError(err.message);
+      setLoading(false);
+    }
+  }
 
   async function submit(e) {
     e.preventDefault();
@@ -37,6 +53,25 @@ export function Login({ onLogin }) {
         <p className="relative text-xs text-slate-500">Projeto demonstrativo · dados fictícios</p>
       </div>
       <div className="flex items-center justify-center p-6">
+        {demo?.publicDemo ? (
+          <div className="w-full max-w-sm space-y-5">
+            <div className="flex items-center gap-2.5 lg:hidden">
+              <span className="grid size-9 place-items-center rounded-xl bg-indigo-500 text-white"><BellRing className="size-5" /></span>
+              <span className="text-lg font-semibold">Pulse</span>
+            </div>
+            <div>
+              <h2 className="text-2xl font-semibold tracking-tight">Demonstração pública</h2>
+              <p className="mt-1 text-sm text-slate-500">Sem cadastro. Você recebe um ambiente próprio com dados fictícios: pode criar, editar e excluir à vontade sem afetar outros visitantes.</p>
+            </div>
+            <ul className="space-y-1.5 text-sm text-slate-600">
+              <li>• Campanhas, segmentos, contatos, automações e métricas</li>
+              <li>• Push real apenas para o seu próprio navegador (opcional)</li>
+              <li>• O ambiente expira após {demo.idleMinutes} min sem uso</li>
+            </ul>
+            {error && <p className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</p>}
+            <Button onClick={explore} loading={loading} icon={PlayCircle} className="w-full">Explorar demonstração</Button>
+          </div>
+        ) : demo === undefined ? null : (
         <form onSubmit={submit} className="w-full max-w-sm space-y-5">
           <div>
             <h2 className="text-2xl font-semibold tracking-tight">Entrar no painel</h2>
@@ -51,6 +86,7 @@ export function Login({ onLogin }) {
           {error && <p className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</p>}
           <Button type="submit" loading={loading} icon={Lock} className="w-full">Entrar</Button>
         </form>
+        )}
       </div>
     </div>
   );

@@ -26,9 +26,27 @@ export function createApp({ db, config, transport, clock = () => new Date(), log
   const scheduler = createScheduler({ campaigns, automations, intervalMs: config.schedulerIntervalMs, logger });
   const ctx = { db, config, auth, dispatcher, campaigns, automations, stats, clock };
 
+  const app = createBaseApp(config);
+  app.use(express.json({ limit: '32kb' }));
+
+  app.get('/health', (_req, res) => res.json({ status: 'ok', time: new Date().toISOString() }));
+
+  // API pública: CORS restrito à própria origem + CORS_ORIGINS (permite embutir o opt-in em outro site).
+  app.use('/v1/public', cors({ origin: config.corsOrigins.length ? config.corsOrigins : false }), publicRoutes(ctx));
+  app.use('/v1', adminRoutes(ctx));
+  app.use('/v1', (_req, _res, next) => next(new HttpError(404, 'Rota não encontrada')));
+
+  serveWeb(app, config.webDistDir);
+  app.use(errorHandler(logger));
+
+  return { app, scheduler, ...ctx };
+}
+
+/** Express com cabeçalhos de segurança (CSP restrita à própria origem). */
+export function createBaseApp(config) {
   const app = express();
   app.disable('x-powered-by');
-  app.set('trust proxy', 'loopback');
+  app.set('trust proxy', config.trustProxy ?? 'loopback');
   app.use(
     helmet({
       contentSecurityPolicy: {
@@ -44,32 +62,29 @@ export function createApp({ db, config, transport, clock = () => new Date(), log
       },
     }),
   );
-  app.use(express.json({ limit: '32kb' }));
+  return app;
+}
 
-  app.get('/health', (_req, res) => res.json({ status: 'ok', time: new Date().toISOString() }));
+/** Front-end compilado (npm run build) servido pela própria API: um único endereço. */
+export function serveWeb(app, dir) {
+  if (!fs.existsSync(dir)) return;
+  app.use(express.static(dir, { index: false, maxAge: '1h', setHeaders: (res, file) => {
+    if (file.endsWith('sw.js') || file.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache');
+  } }));
+  app.get('/subscribe', (_req, res) => res.sendFile(path.join(dir, 'subscribe.html')));
+  app.get('/{*splat}', (_req, res) => res.sendFile(path.join(dir, 'index.html')));
+}
 
-  // API pública: CORS restrito à própria origem + CORS_ORIGINS (permite embutir o opt-in em outro site).
-  app.use('/v1/public', cors({ origin: config.corsOrigins.length ? config.corsOrigins : false }), publicRoutes(ctx));
-  app.use('/v1', adminRoutes(ctx));
-  app.use('/v1', (_req, _res, next) => next(new HttpError(404, 'Rota não encontrada')));
-
-  // Front-end compilado (npm run build) servido pela própria API: um único endereço local.
-  if (fs.existsSync(config.webDistDir)) {
-    app.use(express.static(config.webDistDir, { index: false, maxAge: '1h', setHeaders: (res, file) => {
-      if (file.endsWith('sw.js') || file.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache');
-    } }));
-    app.get('/subscribe', (_req, res) => res.sendFile(path.join(config.webDistDir, 'subscribe.html')));
-    app.get('/{*splat}', (_req, res) => res.sendFile(path.join(config.webDistDir, 'index.html')));
-  }
-
+export function errorHandler(logger = console) {
   // eslint-disable-next-line no-unused-vars
-  app.use((err, _req, res, _next) => {
+  return (err, _req, res, _next) => {
     if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'JSON inválido' });
     if (err.type === 'entity.too.large') return res.status(413).json({ error: 'Payload muito grande' });
+    if (/SQLITE_FULL|database or disk is full/i.test(`${err.code} ${err.message}`)) {
+      return res.status(507).json({ error: 'Limite de armazenamento da demonstração atingido. Use "Recriar dados".' });
+    }
     const status = err instanceof HttpError ? err.status : 500;
     if (status >= 500) logger.error(err);
     res.status(status).json({ error: status >= 500 ? 'Erro interno' : err.message, ...(err.details ? { details: err.details } : {}) });
-  });
-
-  return { app, scheduler, ...ctx };
+  };
 }

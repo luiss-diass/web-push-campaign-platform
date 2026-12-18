@@ -11,12 +11,12 @@ import { isAllowedPushEndpoint } from '../services/push.js';
 /** Endpoints públicos usados pela página de inscrição e pelo service worker. */
 export function publicRoutes({ db, config, automations, clock }) {
   const r = Router();
-  const limiter = rateLimit({ windowMs: 60_000, limit: config.publicRateLimit ?? 60, standardHeaders: 'draft-8', legacyHeaders: false });
+  const limiter = rateLimit({ windowMs: 60_000, limit: config.publicRateLimit ?? 60, standardHeaders: 'draft-8', legacyHeaders: false, validate: { creationStack: false } });
   r.use(limiter);
 
   r.get('/config', (_req, res) => {
     const interests = db.prepare('SELECT name, label FROM tags WHERE is_public = 1 ORDER BY label').all();
-    res.json({ vapidPublicKey: config.vapid.publicKey, brand: 'Lumen Store', interests });
+    res.json({ vapidPublicKey: config.vapid.publicKey, brand: 'Lumen Store', interests, publicDemo: !!config.publicDemo });
   });
 
   r.post('/subscriptions', async (req, res) => {

@@ -46,6 +46,10 @@ Notificações push são um canal de retenção de baixo custo, mas exigem vári
 
 Taxa de entrega = aceitas ÷ tentativas · taxa de exibição = exibidas ÷ aceitas · CTR = clicadas ÷ aceitas. Interações simuladas só contam depois que o horário gerado para elas passa (um envio recém-feito começa com 0 cliques).
 
+## Demonstração pública
+
+`PUBLIC_DEMO=true` transforma o servidor em uma demo pública segura: o botão **Explorar demonstração** (sem cadastro) dá a cada visitante um ambiente SQLite em memória isolado, com os mesmos dados fictícios e todos os módulos. Um visitante nunca vê as alterações de outro; push real só chega ao navegador do próprio visitante (com limite); login por senha e ingestão por chave ficam desativados; requisições e criação de ambientes têm rate limit; ambientes ociosos expiram em 30 min. Hospedada no plano gratuito do Render via [`render.yaml`](render.yaml) — detalhes em [docs/DEPLOY.md](docs/DEPLOY.md).
+
 ## Como rodar
 
 Pré-requisito: **Node.js ≥ 22.13** (usa `node:sqlite` nativo — sem Docker, sem banco externo).
@@ -65,7 +69,7 @@ Entre com `admin@demo.local` e a senha gerada em `ADMIN_PASSWORD` no arquivo `.e
 
 ```bash
 npm run dev       # API com --watch (3000) + Vite com HMR (5173, proxy para a API)
-npm test          # 35 testes (node:test + supertest)
+npm test          # 45 testes (node:test + supertest)
 npm run seed      # recria os dados sintéticos
 npm run screenshots   # validação visual no Chrome instalado (gera docs/screenshots)
 npm run secrets:scan  # Gitleaks sobre os arquivos publicáveis
@@ -122,7 +126,7 @@ curl -X POST http://localhost:3000/v1/events \
 
 ## Testes
 
-35 testes automatizados (unidade + integração HTTP) cobrem autenticação, inscrição pública (idempotência, SSRF, tracking, interesses públicos × tags internas), segmentação, gestão de contatos (CRUD, filtros, validação), revogação de dispositivos, envio de campanha com separação real/simulado, expiração 410, agendamento, automações com atraso/cancelamento/cooldown, API de eventos (chave, validação, contato inexistente) e consistência das métricas (origens somam o total, funil monotônico, interações futuras não contam). Rodam em Node 22 e 24 (LTS). O envio real é testado com um transporte falso injetado — nenhum teste acessa a rede.
+45 testes automatizados (unidade + integração HTTP) cobrem autenticação, isolamento da demonstração pública (ambiente por visitante, sessão forjada, expiração, capacidade, rate limit, push real limitado), inscrição pública (idempotência, SSRF, tracking, interesses públicos × tags internas), segmentação, gestão de contatos (CRUD, filtros, validação), revogação de dispositivos, envio de campanha com separação real/simulado, expiração 410, agendamento, automações com atraso/cancelamento/cooldown, API de eventos (chave, validação, contato inexistente) e consistência das métricas (origens somam o total, funil monotônico, interações futuras não contam). Rodam em Node 22 e 24 (LTS). O envio real é testado com um transporte falso injetado — nenhum teste acessa a rede.
 
 ## Capturas
 
@@ -137,7 +141,7 @@ curl -X POST http://localhost:3000/v1/events \
 - Fila de envio em processo e SQLite: adequado para demonstração e volumes pequenos; produção em escala pediria fila dedicada e Postgres.
 - Um único administrador (sem perfis de acesso) e sem multi-tenant.
 - Automações de um passo (gatilho → notificação); sem editor visual de jornadas, A/B test ou recomendações automáticas.
-- Sem deploy público: roda localmente; push real funciona em `localhost`.
+- A demo pública roda em plano gratuito: hiberna após 15 min sem uso (a primeira visita leva ~1 min) e os ambientes de visitantes são temporários.
 
 Detalhes em [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#limitações-conhecidas).
 

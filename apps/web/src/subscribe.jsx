@@ -29,10 +29,23 @@ function SubscribePage() {
   const from = new URLSearchParams(window.location.search).get('from');
 
   useEffect(() => {
-    fetch('/v1/public/config').then((r) => r.json()).then(setConfig).catch(() => setError('API indisponível'));
+    const cfg = fetch('/v1/public/config').then((r) => r.json());
+    cfg.then(setConfig).catch(() => setError('API indisponível'));
     if (!supported) return;
     navigator.serviceWorker.register('/sw.js').then(async (reg) => {
-      const sub = await reg.pushManager.getSubscription();
+      let sub = await reg.pushManager.getSubscription();
+      const c = await cfg.catch(() => null);
+      if (sub && c?.publicDemo) {
+        // Demonstração pública: o ambiente do visitante é temporário. Reaproveita a inscrição do navegador
+        // no ambiente atual ou descarta-a se foi criada com outra chave do servidor.
+        const key = sub.options?.applicationServerKey;
+        const same = key && btoa(String.fromCharCode(...new Uint8Array(key))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') === c.vapidPublicKey;
+        if (same) await post('/v1/public/subscriptions', { subscription: sub.toJSON() }).catch(() => {});
+        else {
+          await sub.unsubscribe().catch(() => {});
+          sub = null;
+        }
+      }
       setState(Notification.permission === 'denied' ? 'denied' : sub ? 'subscribed' : 'idle');
     });
   }, [supported]);

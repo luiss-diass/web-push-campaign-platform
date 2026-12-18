@@ -75,6 +75,7 @@ npm workspaces monorepo: `apps/api` (Node 22+, Express 5, zod, helmet, web-push,
 ```
 apps/api/src
 ├── app.js              composition (injected db, push transport and clock)
+├── public-demo.js      PUBLIC_DEMO gateway: one isolated in-memory workspace per visitor
 ├── routes/             public.js (opt-in, tracking) · admin.js (panel + events)
 ├── services/           campaigns · automations · segments · dispatcher · push · stats · scheduler
 ├── db/                 schema.sql · seed.js (synthetic data)
@@ -84,6 +85,10 @@ apps/web
 ├── subscribe.html      public opt-in page
 └── src/pages/          Overview · Campaigns · Segments · Contacts · Automations · Events · Devices
 ```
+
+## Public demo mode
+
+`PUBLIC_DEMO=true` turns the server into a safe public demo: an **Explore demo** button (no sign-up) gives each visitor an isolated in-memory SQLite workspace with the same synthetic data, all modules enabled. Visitors never see each other's changes; real push only reaches the visitor's own browser (capped); password login and API-key ingestion are disabled; requests and workspace creation are rate limited; idle workspaces expire after 30 min. Deployed on Render's free plan through [`render.yaml`](render.yaml) — details in [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Quick start
 
@@ -104,7 +109,7 @@ Sign in with `admin@demo.local` and the password generated in `ADMIN_PASSWORD` i
 
 ```bash
 npm run dev           # API with --watch (3000) + Vite HMR (5173, proxied to the API)
-npm test              # 35 tests (node:test + supertest)
+npm test              # 45 tests (node:test + supertest)
 npm run seed          # recreates synthetic data
 npm run screenshots   # visual check in the installed Chrome (writes docs/screenshots)
 npm run secrets:scan  # Gitleaks over the publishable files
@@ -142,14 +147,14 @@ curl -X POST http://localhost:3000/v1/events \
 
 ## Tests
 
-35 automated tests (unit + HTTP integration) cover authentication, public subscription (idempotency, SSRF, tracking, public interests vs. internal tags), segmentation, contact management (CRUD, filters, validation), device revocation, campaign sending with real/simulated separation, 410 expiry, scheduling, automations with delay/cancel/cooldown, the events API (key, validation, unknown contact) and metric consistency (origins add up to the total, monotonic funnel, future interactions not counted). Real sending is tested through an injected fake transport — no test touches the network. CI runs on Node 22 and 24 (LTS).
+45 automated tests (unit + HTTP integration) cover authentication, public demo isolation (per-visitor workspaces, forged sessions, idle expiry, capacity, rate limits, capped real push), public subscription (idempotency, SSRF, tracking, public interests vs. internal tags), segmentation, contact management (CRUD, filters, validation), device revocation, campaign sending with real/simulated separation, 410 expiry, scheduling, automations with delay/cancel/cooldown, the events API (key, validation, unknown contact) and metric consistency (origins add up to the total, monotonic funnel, future interactions not counted). Real sending is tested through an injected fake transport — no test touches the network. CI runs on Node 22 and 24 (LTS).
 
 ## MVP limitations
 
 - In-process send queue and SQLite: fine for a demo and small volumes; production scale would need a dedicated queue and Postgres.
 - Single administrator (no roles) and no multi-tenancy.
 - Single-step automations (trigger → notification); no visual journey editor, A/B tests or automatic recommendations.
-- No public deployment: runs locally; real push works on `localhost`.
+- Public demo runs on a free tier: it sleeps after 15 min idle (first visit takes ~1 min) and visitor workspaces are temporary.
 
 More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 

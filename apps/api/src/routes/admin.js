@@ -19,13 +19,15 @@ export function adminRoutes(ctx) {
   const r = Router();
 
   // ---------- Autenticação ----------
-  const loginLimiter = rateLimit({ windowMs: 15 * 60_000, limit: config.loginRateLimit ?? 20, standardHeaders: 'draft-8', legacyHeaders: false });
+  const loginLimiter = rateLimit({ windowMs: 15 * 60_000, limit: config.loginRateLimit ?? 20, standardHeaders: 'draft-8', legacyHeaders: false, validate: { creationStack: false } });
   r.post('/auth/login', loginLimiter, (req, res) => {
     const { email, password } = parse(z.object({ email: z.string().max(200), password: z.string().max(200) }), req.body);
     if (!auth.checkCredentials(email, password)) return res.status(401).json({ error: 'E-mail ou senha inválidos' });
     auth.setSession(res, config.adminEmail);
     res.json({ email: config.adminEmail });
   });
+  // Informa ao front-end se esta instância é a demonstração pública (a versão pública sobrescreve esta rota).
+  r.get('/demo/info', (_req, res) => res.json({ publicDemo: false }));
   r.post('/auth/logout', (_req, res) => {
     auth.clearSession(res);
     res.status(204).end();
@@ -55,6 +57,8 @@ export function adminRoutes(ctx) {
   r.get('/meta', (_req, res) => {
     res.json({
       demoMode: config.demoMode,
+      publicDemo: !!config.publicDemo,
+      publicDemoIdleMinutes: config.publicDemo ? config.publicDemoIdleMinutes : undefined,
       pushDryRun: config.pushDryRun,
       vapidConfigured: !!config.vapid.publicKey,
       eventTypes: EVENT_TYPES,

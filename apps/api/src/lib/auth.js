@@ -24,8 +24,8 @@ function parseCookies(header = '') {
 export function createAuth(config) {
   const sign = (data) => crypto.createHmac('sha256', config.sessionSecret).update(data).digest('base64url');
 
-  function issue(email) {
-    const data = Buffer.from(JSON.stringify({ sub: email, exp: Date.now() + SESSION_TTL_MS })).toString('base64url');
+  function issue(email, extra = {}) {
+    const data = Buffer.from(JSON.stringify({ sub: email, ...extra, exp: Date.now() + SESSION_TTL_MS })).toString('base64url');
     return `${data}.${sign(data)}`;
   }
 
@@ -47,8 +47,8 @@ export function createAuth(config) {
   return {
     checkCredentials: (email, password) =>
       safeEqual(String(email).toLowerCase(), config.adminEmail.toLowerCase()) & safeEqual(password, config.adminPassword),
-    setSession(res, email) {
-      res.cookie(SESSION_COOKIE, issue(email), {
+    setSession(res, email, extra) {
+      res.cookie(SESSION_COOKIE, issue(email, extra), {
         httpOnly: true,
         sameSite: 'strict',
         secure: config.secureCookies ?? false,
@@ -56,7 +56,7 @@ export function createAuth(config) {
         path: '/',
       });
     },
-    clearSession: (res) => res.clearCookie(SESSION_COOKIE, { path: '/' }),
+    clearSession: (res) => res.clearCookie(SESSION_COOKIE, { path: '/', httpOnly: true, sameSite: 'strict', secure: config.secureCookies ?? false }),
     sessionFrom,
     requireSession(req, _res, next) {
       req.session = sessionFrom(req);
