@@ -4,6 +4,8 @@
 
 [![CI](https://github.com/luiss-diass/web-push-campaign-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/luiss-diass/web-push-campaign-platform/actions/workflows/ci.yml) ![Licença: MIT](https://img.shields.io/badge/license-MIT-informational) ![Node](https://img.shields.io/badge/node-%E2%89%A522.13-informational)
 
+**🔗 Demo ao vivo: [pulse.mizartecnologia.com.br](https://pulse.mizartecnologia.com.br)** — clique em **Explorar demonstração** (sem cadastro; cada visitante recebe um ambiente isolado com dados fictícios).
+
 Plataforma de engajamento por **Web Push**: captura de inscrições, segmentação dinâmica, campanhas com agendamento, **automações disparadas por eventos** (ex.: carrinho abandonado) e métricas de entrega e clique — separando **dados reais** de **dados simulados**.
 
 > Projeto demonstrativo de portfólio. Todo o código é original e todos os dados são sintéticos (nomes combinados aleatoriamente, e-mails `@example.com`, loja fictícia “Lumen Store”).
@@ -48,7 +50,7 @@ Taxa de entrega = aceitas ÷ tentativas · taxa de exibição = exibidas ÷ acei
 
 ## Demonstração pública
 
-`PUBLIC_DEMO=true` transforma o servidor em uma demo pública segura: o botão **Explorar demonstração** (sem cadastro) dá a cada visitante um ambiente SQLite em memória isolado, com os mesmos dados fictícios e todos os módulos. Um visitante nunca vê as alterações de outro; push real só chega ao navegador do próprio visitante (com limite); login por senha e ingestão por chave ficam desativados; requisições e criação de ambientes têm rate limit; ambientes ociosos expiram em 30 min. Hospedada em servidor próprio (Hetzner) com Docker Swarm + Traefik (HTTPS), a partir de uma imagem não-root e somente-leitura publicada no GHCR e implantada por digest — detalhes em [docs/DEPLOY.md](docs/DEPLOY.md).
+`PUBLIC_DEMO=true` transforma o servidor em uma demo pública segura: o botão **Explorar demonstração** (sem cadastro) dá a cada visitante um ambiente SQLite em memória isolado, com os mesmos dados fictícios e todos os módulos. Um visitante nunca vê as alterações de outro; push real só chega ao navegador do próprio visitante (com limite); login por senha e ingestão por chave ficam desativados; requisições e criação de ambientes têm rate limit; ambientes ociosos expiram em 30 min. No ar em <https://pulse.mizartecnologia.com.br>, hospedada em servidor próprio (Hetzner) com Docker Swarm + Traefik (HTTPS), a partir de uma imagem não-root e somente-leitura publicada no GHCR e implantada por digest — detalhes em [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Como rodar
 

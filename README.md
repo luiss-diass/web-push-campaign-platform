@@ -4,6 +4,8 @@
 
 [![CI](https://github.com/luiss-diass/web-push-campaign-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/luiss-diass/web-push-campaign-platform/actions/workflows/ci.yml) ![License: MIT](https://img.shields.io/badge/license-MIT-informational) ![Node](https://img.shields.io/badge/node-%E2%89%A522.13-informational)
 
+**🔗 Live demo: [pulse.mizartecnologia.com.br](https://pulse.mizartecnologia.com.br)** — click **Explore demo** (no sign-up; each visitor gets an isolated sandbox with synthetic data).
+
 Self-hosted engagement platform built on **Web Push**: subscription capture, contact segmentation, scheduled campaigns, **event-triggered automations** (e.g. abandoned cart) and delivery/engagement analytics — with **real** and **simulated** data kept strictly apart.
 
 > Portfolio project. All code is original and all data is synthetic (randomly combined names, `@example.com` e-mails, fictional store “Lumen Store”). The UI is in Brazilian Portuguese.
@@ -88,7 +90,7 @@ apps/web
 
 ## Public demo mode
 
-`PUBLIC_DEMO=true` turns the server into a safe public demo: an **Explore demo** button (no sign-up) gives each visitor an isolated in-memory SQLite workspace with the same synthetic data, all modules enabled. Visitors never see each other's changes; real push only reaches the visitor's own browser (capped); password login and API-key ingestion are disabled; requests and workspace creation are rate limited; idle workspaces expire after 30 min. Self-hosted on a Hetzner server with Docker Swarm + Traefik (HTTPS), from a non-root, read-only container image published to GHCR and deployed by digest — details in [docs/DEPLOY.md](docs/DEPLOY.md).
+`PUBLIC_DEMO=true` turns the server into a safe public demo: an **Explore demo** button (no sign-up) gives each visitor an isolated in-memory SQLite workspace with the same synthetic data, all modules enabled. Visitors never see each other's changes; real push only reaches the visitor's own browser (capped); password login and API-key ingestion are disabled; requests and workspace creation are rate limited; idle workspaces expire after 30 min. Live at <https://pulse.mizartecnologia.com.br>, self-hosted on a Hetzner server with Docker Swarm + Traefik (HTTPS), from a non-root, read-only container image published to GHCR and deployed by digest — details in [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Quick start
 
