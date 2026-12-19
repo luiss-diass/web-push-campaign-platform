@@ -88,7 +88,7 @@ apps/web
 
 ## Public demo mode
 
-`PUBLIC_DEMO=true` turns the server into a safe public demo: an **Explore demo** button (no sign-up) gives each visitor an isolated in-memory SQLite workspace with the same synthetic data, all modules enabled. Visitors never see each other's changes; real push only reaches the visitor's own browser (capped); password login and API-key ingestion are disabled; requests and workspace creation are rate limited; idle workspaces expire after 30 min. Deployed on Render's free plan through [`render.yaml`](render.yaml) — details in [docs/DEPLOY.md](docs/DEPLOY.md).
+`PUBLIC_DEMO=true` turns the server into a safe public demo: an **Explore demo** button (no sign-up) gives each visitor an isolated in-memory SQLite workspace with the same synthetic data, all modules enabled. Visitors never see each other's changes; real push only reaches the visitor's own browser (capped); password login and API-key ingestion are disabled; requests and workspace creation are rate limited; idle workspaces expire after 30 min. Self-hosted on a Hetzner server with Docker Swarm + Traefik (HTTPS), from a non-root, read-only container image published to GHCR and deployed by digest — details in [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Quick start
 
@@ -165,6 +165,10 @@ More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | ![Campaign](docs/screenshots/04-campaign-detail.png) | ![Automations](docs/screenshots/07-automations.png) |
 | ![Segments](docs/screenshots/05-segments.png) | ![Opt-in page](docs/screenshots/10-subscribe.png) |
 | ![Contact](docs/screenshots/13-contact-edit.png) | ![Events](docs/screenshots/08-events.png) |
+
+## AI-assisted development
+
+This project was built with AI assistance (Claude Code) under my direction: architecture, scope and decisions are mine, and every change was reviewed and validated with the automated tests, secret scanning and end-to-end checks described above.
 
 ## License
 

@@ -48,7 +48,7 @@ Taxa de entrega = aceitas ÷ tentativas · taxa de exibição = exibidas ÷ acei
 
 ## Demonstração pública
 
-`PUBLIC_DEMO=true` transforma o servidor em uma demo pública segura: o botão **Explorar demonstração** (sem cadastro) dá a cada visitante um ambiente SQLite em memória isolado, com os mesmos dados fictícios e todos os módulos. Um visitante nunca vê as alterações de outro; push real só chega ao navegador do próprio visitante (com limite); login por senha e ingestão por chave ficam desativados; requisições e criação de ambientes têm rate limit; ambientes ociosos expiram em 30 min. Hospedada no plano gratuito do Render via [`render.yaml`](render.yaml) — detalhes em [docs/DEPLOY.md](docs/DEPLOY.md).
+`PUBLIC_DEMO=true` transforma o servidor em uma demo pública segura: o botão **Explorar demonstração** (sem cadastro) dá a cada visitante um ambiente SQLite em memória isolado, com os mesmos dados fictícios e todos os módulos. Um visitante nunca vê as alterações de outro; push real só chega ao navegador do próprio visitante (com limite); login por senha e ingestão por chave ficam desativados; requisições e criação de ambientes têm rate limit; ambientes ociosos expiram em 30 min. Hospedada em servidor próprio (Hetzner) com Docker Swarm + Traefik (HTTPS), a partir de uma imagem não-root e somente-leitura publicada no GHCR e implantada por digest — detalhes em [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Como rodar
 
@@ -144,6 +144,10 @@ curl -X POST http://localhost:3000/v1/events \
 - A demo pública roda em plano gratuito: hiberna após 15 min sem uso (a primeira visita leva ~1 min) e os ambientes de visitantes são temporários.
 
 Detalhes em [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#limitações-conhecidas).
+
+## Desenvolvimento assistido por IA
+
+Este projeto foi desenvolvido com apoio de IA (Claude Code) sob minha direção: arquitetura, escopo e decisões são meus, e cada alteração foi revisada e validada pelos testes automatizados, varredura de segredos e verificações ponta a ponta descritos acima.
 
 ## Licença
 

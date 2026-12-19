@@ -1,6 +1,6 @@
 {
   "name": "web-push-campaign-platform",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Plataforma de engajamento por Web Push: inscrição, segmentação, campanhas, automações por evento e métricas.",
   "license": "MIT",

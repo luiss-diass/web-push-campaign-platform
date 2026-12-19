@@ -14,7 +14,7 @@ export function loadConfig(overrides = {}) {
   const config = {
     port: Number(env.PORT || 3000),
     host: env.HOST || '127.0.0.1',
-    // Proxy reverso confiável (ex.: 1 no Render) para IP real nos limites de requisição.
+    // Proxy reverso confiável (ex.: 1 atrás do Traefik) para IP real nos limites de requisição.
     trustProxy: env.TRUST_PROXY ? (/^\d+$/.test(env.TRUST_PROXY) ? Number(env.TRUST_PROXY) : env.TRUST_PROXY) : 'loopback',
     // Demonstração pública: cada visitante recebe um banco SQLite em memória isolado (ver public-demo.js).
     publicDemo: bool(env.PUBLIC_DEMO, false),

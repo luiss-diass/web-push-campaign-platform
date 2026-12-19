@@ -1,0 +1,58 @@
+# Pulse — stack Docker Swarm (servidor próprio com Traefik). Demo pública isolada.
+# Deploy: PULSE_TAG='<versão>@sha256:<digest>' docker stack deploy --resolve-image never -c pulse-stack.yml pulse
+# Pré-requisitos: rede overlay `pulse_edge` (somente Traefik + Pulse) e o secret `pulse_session_secret`.
+version: "3.8"
+
+services:
+  pulse:
+    image: ghcr.io/luiss-diass/web-push-campaign-platform:${PULSE_TAG:?defina PULSE_TAG (ex. 1.1.0@sha256:...)}
+    entrypoint: ["/bin/sh", "-c", "export SESSION_SECRET=$$(cat /run/secrets/pulse_session_secret) && exec node apps/api/src/server.js"]
+    environment:
+      - PUBLIC_DEMO=true
+      - HOST=0.0.0.0
+      - PORT=3000
+      - TRUST_PROXY=1
+      - PUBLIC_DEMO_MAX_SANDBOXES=40
+      - PUBLIC_DEMO_IDLE_MINUTES=30
+      - PUBLIC_DEMO_REAL_PUSH_LIMIT=10
+    secrets:
+      - pulse_session_secret
+    read_only: true
+    tmpfs:
+      - /tmp
+    networks:
+      - pulse_edge
+    deploy:
+      replicas: 1
+      update_config:
+        order: start-first
+        failure_action: rollback
+      rollback_config:
+        order: start-first
+      restart_policy:
+        condition: on-failure
+        max_attempts: 5
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 384M
+        reservations:
+          memory: 128M
+      labels:
+        - traefik.enable=true
+        - traefik.swarm.network=pulse_edge
+        - traefik.http.routers.pulse.rule=Host(`pulse.mizartecnologia.com.br`)
+        - traefik.http.routers.pulse.entrypoints=websecure
+        - traefik.http.routers.pulse.tls.certresolver=letsencryptresolver
+        - traefik.http.routers.pulse.service=pulse
+        - traefik.http.services.pulse.loadbalancer.server.port=3000
+        - traefik.http.services.pulse.loadbalancer.healthcheck.path=/health
+        - traefik.http.services.pulse.loadbalancer.healthcheck.interval=30s
+
+secrets:
+  pulse_session_secret:
+    external: true
+
+networks:
+  pulse_edge:
+    external: true

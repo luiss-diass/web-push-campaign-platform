@@ -1,0 +1,12 @@
+**/node_modules
+**/dist
+data
+*.db
+*.db-*
+.env
+.env.*
+.git
+.github
+coverage
+docs
+apps/api/test
