@@ -70,6 +70,8 @@ export function serveWeb(app, dir) {
   if (!fs.existsSync(dir)) return;
   app.use(express.static(dir, { index: false, maxAge: '1h', setHeaders: (res, file) => {
     if (file.endsWith('sw.js') || file.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache');
+    // Capa de compartilhamento: pré-visualizadores podem embuti-la a partir de outra origem.
+    if (file.endsWith('og-cover.png')) res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
   } }));
   app.get('/subscribe', (_req, res) => res.sendFile(path.join(dir, 'subscribe.html')));
   app.get('/{*splat}', (_req, res) => res.sendFile(path.join(dir, 'index.html')));
